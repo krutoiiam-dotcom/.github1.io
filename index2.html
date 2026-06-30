@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Магический счётчик</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: background 0.5s ease;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            padding: 40px 35px;
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 450px;
+            width: 100%;
+            transition: transform 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        /* Анимированный фон карточки */
+        .card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: conic-gradient(from 0deg, transparent, rgba(102, 126, 234, 0.1), transparent, rgba(118, 75, 162, 0.1), transparent);
+            animation: rotate 10s linear infinite;
+            z-index: 0;
+        }
+
+        @keyframes rotate {
+            100% { transform: rotate(360deg); }
+        }
+
+        .card > * {
+            position: relative;
+            z-index: 1;
+        }
+
+        h1 {
+            font-size: 32px;
+            color: #1a1a2e;
+            margin-bottom: 8px;
+        }
+
+        .emoji-big {
+            font-size: 60px;
+            display: block;
+            margin: 10px 0;
+            animation: bounce 2s ease-in-out infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .counter {
+            font-size: 80px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin: 15px 0;
+            transition: all 0.3s ease;
+        }
+
+        .btn-group {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin: 15px 0;
+        }
+
+        .btn {
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 120px;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px) scale(1.02);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.6);
+        }
+
+        .btn:active {
+            transform: scale(0.95);
+        }
+
+        .btn-reset {
+            background: linear-gradient(135deg, #f093fb, #f5576c);
+            box-shadow: 0 4px 15px rgba(245, 87, 108, 0.4);
+        }
+
+        .btn-reset:hover {
+            box-shadow: 0 8px 25px rgba(245, 87, 108, 0.6);
+        }
+
+        .btn-random {
+            background: linear-gradient(135deg, #4facfe, #00f2fe);
+            box-shadow: 0 4px 15px rgba(79, 172, 254, 0.4);
+        }
+
+        .btn-random:hover {
+            box-shadow: 0 8px 25px rgba(79, 172, 254, 0.6);
+        }
+
+        .btn-magic {
+            background: linear-gradient(135deg, #43e97b, #38f9d7);
+            color: #1a1a2e;
+            box-shadow: 0 4px 15px rgba(67, 233, 123, 0.4);
+        }
+
+        .btn-magic:hover {
+            box-shadow: 0 8px 25px rgba(67, 233, 123, 0.6);
+        }
+
+        .info {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 15px;
+            background: rgba(102, 126, 234, 0.1);
+            font-size: 16px;
+            color: #1a1a2e;
+            transition: all 0.3s ease;
+        }
+
+        .info span {
+            font-weight: 700;
+        }
+
+        /* Анимация для счётчика */
+        .pop {
+            animation: pop 0.3s ease;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+            100% { transform: scale(1); }
+        }
+
+        /* Конфетти */
+        .confetti-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 9999;
+            overflow: hidden;
+        }
+
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            animation: confettiFall linear forwards;
+        }
+
+        @keyframes confettiFall {
+            0% {
+                transform: translateY(-10vh) rotate(0deg);
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(110vh) rotate(720deg);
+                opacity: 0;
+            }
+        }
+
+        /* Звёздочки */
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute;
+            color: white;
+            font-size: 20px;
+            animation: twinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; transform: scale(0.8); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        /* Адаптив */
+        @media (max-width: 480px) {
+            .card {
+                padding: 25px 20px;
+                margin: 15px;
+            }
+            .counter {
+                font-size: 60px;
+            }
+            .btn {
+                padding: 12px 20px;
+                font-size: 15px;
+                min-width: 80px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Фон со звёздочками -->
+    <div class="stars" id="starsContainer"></div>
+
+    <!-- Контейнер для конфетти -->
+    <div class="confetti-container" id="confettiContainer"></div>
+
+    <div class="card">
+        <h1>✨ Магический счётчик</h1>
+        <span class="emoji-big" id="emojiDisplay">😊</span>
+
+        <div class="counter" id="counterDisplay">0</div>
+
+        <div class="btn-group">
+            <button class="btn" id="incrementBtn">➕ +1</button>
+            <button class="btn btn-magic" id="doubleBtn">✨ ×2</button>
+        </div>
+
+        <div class="btn-group">
+            <button class="btn btn-random" id="randomBtn">🎲 Рандом</button>
+            <button class="btn btn-reset" id="resetBtn">🔄 Сброс</button>
+        </div>
+
+        <div class="info" id="infoDisplay">
+            <span id="parityText">Чётное</span> · 
+            Счёт: <span id="countText">0</span>
+        </div>
+    </div>
+
+    <script>
+        // ====== ВСЕ ПРИКОЛЬНЫЕ ФУНКЦИИ ======
+
+        // --- Элементы ---
+        const counterDisplay = document.getElementById('counterDisplay');
+        const emojiDisplay = document.getElementById('emojiDisplay');
+        const incrementBtn = document.getElementById('incrementBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const randomBtn = document.getElementById('randomBtn');
+        const doubleBtn = document.getElementById('doubleBtn');
+        const parityText = document.getElementById('parityText');
+        const countText = document.getElementById('countText');
+        const infoDisplay = document.getElementById('infoDisplay');
+
+        let count = 0;
+
+        // --- Список эмоций для разных чисел ---
+        const emojis = {
+            even: ['😊', '🌟', '✨', '🌈', '🦄', '🎀', '🌸', '💫', '⭐', '🌺'],
+            odd: ['🔥', '⚡', '🚀', '🎯', '💪', '🦁', '🐉', '🌋', '💎', '⚔️'],
+            special: {
+                0: '😴',
+                7: '🍀',
+                13: '👻',
+                21: '🎰',
+                42: '🚀',
+                69: '😏',
+                100: '💯',
+                666: '👿',
+                777: '🎰',
+                1000: '🏆'
+            }
+        };
+
+        // --- Создаём звёздочки на фоне ---
+        function createStars() {
+            const container = document.getElementById('starsContainer');
+            const starEmojis = ['✦', '✧', '⭐', '✨', '·'];
+            for (let i = 0; i < 30; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.textContent = starEmojis[Math.floor(Math.random() * starEmojis.length)];
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.fontSize = (10 + Math.random() * 20) + 'px';
+                star.style.animationDelay = (Math.random() * 5) + 's';
+                container.appendChild(star);
+            }
+        }
+        createStars();
+
+        // --- Конфетти ---
+        function createConfetti() {
+            const container = document.getElementById('confettiContainer');
+            const colors = ['#ff6b6b', '#4ecdc4', '#45b7d1', '#96ceb4', '#ffd93d', '#ff6b6b', '#a29bfe', '#fd79a8'];
+            const shapes = ['■', '●', '▲', '★', '♦', '♥'];
+
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.textContent = shapes[Math.floor(Math.random() * shapes.length)];
+                confetti.style.left = Math.random() * 100 + '%';
+                confetti.style.color = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.fontSize = (8 + Math.random() * 16) + 'px';
+                confetti.style.animationDuration = (2 + Math.random() * 3) + 's';
+                confetti.style.animationDelay = (Math.random() * 1.5) + 's';
+                container.appendChild(confetti);
+
+                // Удаляем после анимации
+                setTimeout(() => {
+                    confetti.remove();
+                }, 5000);
+            }
+        }
+
+        // --- Меняем цвет фона ---
+        function changeBackground() {
+            const colors = [
+                'linear-gradient(135deg, #667eea 0%, #764ba2 100%)',
+                'linear-gradient(135deg, #f093fb 0%, #f5576c 100%)',
+                'linear-gradient(135deg, #4facfe 0%, #00f2fe 100%)',
+                'linear-gradient(135deg, #43e97b 0%, #38f9d7 100%)',
+                'linear-gradient(135deg, #fa709a 0%, #fee140 100%)',
+                'linear-gradient(135deg, #a18cd1 0%, #fbc2eb 100%)',
+                'linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%)',
+                'linear-gradient(135deg, #89f7fe 0%, #66a6ff 100%)'
+            ];
+            const randomColor = colors[Math.floor(Math.random() * colors.length)];
+            document.body.style.background = randomColor;
+        }
+
+        // --- Получить эмодзи для числа ---
+        function getEmoji(num) {
+            // Специальные числа
+            if (emojis.special[num]) return emojis.special[num];
+            
+            // Чётные/нечётные
+            if (num % 2 === 0) {
+                return emojis.even[num % emojis.even.length];
+            } else {
+                return emojis.odd[num % emojis.odd.length];
+            }
+        }
+
+        // --- Обновить интерфейс ---
+        function updateUI() {
+            // Счётчик с анимацией
+            counterDisplay.textContent = count;
+            counterDisplay.classList.remove('pop');
+            void counterDisplay.offsetWidth; // триггер перерисовки
+            counterDisplay.classList.add('pop');
+
+            // Эмодзи
+            emojiDisplay.textContent = getEmoji(count);
+
+            // Чётность
+            if (count % 2 === 0) {
+                parityText.textContent = '✨ Чётное';
+                parityText.style.color = '#667eea';
+            } else {
+                parityText.textContent = '🔥 Нечётное';
+                parityText.style.color = '#f5576c';
+            }
+
+            // Доп инфо
+            countText.textContent = count;
+
+            // Меняем фон при каждом изменении (прикольно!)
+            changeBackground();
+
+            // Если число делится на 10 — конфетти!
+            if (count > 0 && count % 10 === 0) {
+                createConfetti();
+            }
+        }
+
+        // --- Действия ---
+        function increment() {
+            count += 1;
+            updateUI();
+        }
+
+        function reset() {
+            count = 0;
+            updateUI();
+            createConfetti(); // тоже конфетти при сбросе 😄
+        }
+
+        function randomNumber() {
+            const newCount = Math.floor(Math.random() * 100) + 1;
+            count = newCount;
+            updateUI();
+            createConfetti();
+        }
+
+        function doubleIt() {
+            count = count * 2;
+            updateUI();
+            createConfetti();
+        }
+
+        // --- Клавиатура ---
+        document.addEventListener('keydown', (e) => {
+            if (e.key === ' ' || e.key === 'Space') {
+                e.preventDefault();
+                increment();
+            }
+            if (e.key === 'r' || e.key === 'R') {
+                reset();
+            }
+            if (e.key === 'd' || e.key === 'D') {
+                doubleIt();
+            }
+        });
+
+        // --- Привязка кнопок ---
+        incrementBtn.addEventListener('click', increment);
+        resetBtn.addEventListener('click', reset);
+        randomBtn.addEventListener('click', randomNumber);
+        doubleBtn.addEventListener('click', doubleIt);
+
+        // --- Старт ---
+        updateUI();
+
+        // --- Подсказка в консоли ---
+        console.log('🎮 Управление клавишами:');
+        console.log('  Пробел → +1');
+        console.log('  R → Сброс');
+        console.log('  D → ×2');
+        console.log('🎉 Наслаждайся!');
+    </script>
+
+</body>
+</html>
